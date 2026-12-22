@@ -22,7 +22,7 @@ if [[ -z ${HOME:-} ]]; then
   export HOME
 fi
 
-VERSION="2.0.0"
+VERSION="2.0.1"
 FAILURES=()
 record_failure() {
   FAILURES+=("$1")
@@ -82,6 +82,18 @@ fi
 have() { command -v -- "$1" >/dev/null 2>&1; }
 
 is_tty() { [[ -t 0 && -t 1 ]]; }
+
+# A piped bootstrap (curl ... | bash) gives install.sh stdin as the script
+# itself. install.sh stops reading the pipe when it hands over to this file,
+# so the file-based CLI can safely reconnect stdin to the controlling terminal.
+reattach_stdin_tty() {
+  [[ ! -t 0 && -p /dev/stdin ]] || return 0
+  [[ -t 1 && -e /dev/tty ]] || return 0
+  if (exec </dev/tty) 2>/dev/null; then
+    exec </dev/tty
+  fi
+  return 0
+}
 
 is_root() { [[ ${EUID:-$(id -u)} -eq 0 ]]; }
 

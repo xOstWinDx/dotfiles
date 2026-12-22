@@ -17,6 +17,11 @@ export REPO_ROOT DOTFILES_SELF
 
 # shellcheck source=../lib/common.sh
 source "$REPO_ROOT/lib/common.sh"
+
+# `curl ... | bash` leaves stdin attached to the piped install script; restore
+# the user's terminal before prompts, sudo or chsh need it.
+reattach_stdin_tty
+
 # shellcheck source=../lib/detect.sh
 source "$REPO_ROOT/lib/detect.sh"
 # shellcheck source=../lib/state.sh
