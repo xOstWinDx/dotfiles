@@ -1,0 +1,8 @@
+# bat configuration — theme matches the terminal palette (Tokyo Night / TwoDark)
+--theme="TwoDark"
+--style="numbers,changes,header,grid"
+--italic-text=always
+--paging=auto
+--map-syntax "*.conf:INI"
+--map-syntax "*.env:INI"
+--map-syntax "Dockerfile:Dockerfile"

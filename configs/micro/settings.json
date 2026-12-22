@@ -1,0 +1,91 @@
+{
+    "clipboard": "terminal",
+    "colorscheme": "tokyonight",
+    "truecolor": "on",
+    "mkparents": true,
+    "parsecursor": true,
+    "rmtrailingws": true,
+    "savecursor": true,
+    "saveundo": true,
+    "scrollbar": true,
+    "scrollmargin": 5,
+    "status": true,
+    "statusformatl": " $(filename) $(modified) ($(line),$(col)) | $(opt:filetype) | $(opt:fileformat) | $(opt:encoding)",
+    "statusformatr": " $(bind:ToggleHelp) help  $(bind:ToggleKeyMenu) keys ",
+    "tabstospaces": true,
+    "tabsize": 4,
+    "hltrailingws": true,
+    "hltaberrors": true,
+    "hlsearch": true,
+    "matchbraceleft": true,
+    "matchbracestyle": "highlight",
+    "glob:*.py": {
+        "colorcolumn": 88,
+        "filetype": "python",
+        "tabsize": 4,
+        "tabstospaces": true
+    },
+    "glob:*.sh": {
+        "filetype": "shell",
+        "tabsize": 4,
+        "tabstospaces": true
+    },
+    "glob:*.bash": {
+        "filetype": "shell",
+        "tabsize": 4,
+        "tabstospaces": true
+    },
+    "glob:*.json": {
+        "filetype": "json",
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:*.yaml": {
+        "filetype": "yaml",
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:*.yml": {
+        "filetype": "yaml",
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:*.toml": {
+        "filetype": "toml",
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:*.env": {
+        "filetype": "ini",
+        "rmtrailingws": false,
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:.env": {
+        "filetype": "ini",
+        "rmtrailingws": false,
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:.env.*": {
+        "filetype": "ini",
+        "rmtrailingws": false,
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:Dockerfile": {
+        "filetype": "dockerfile",
+        "tabsize": 4,
+        "tabstospaces": true
+    },
+    "glob:docker-compose*.yml": {
+        "filetype": "yaml",
+        "tabsize": 2,
+        "tabstospaces": true
+    },
+    "glob:nginx.conf": {
+        "filetype": "nginx",
+        "tabsize": 4,
+        "tabstospaces": true
+    }
+}

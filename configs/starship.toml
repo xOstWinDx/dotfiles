@@ -1,0 +1,184 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+add_newline = true
+palette = "tokyonight"
+
+format = """
+[╭─](bold muted)\
+$sudo\
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$python\
+$nodejs\
+$rust\
+$golang\
+$cmd_duration\
+$jobs\
+$line_break\
+[╰─](bold muted)\
+$character"""
+
+[palettes.tokyonight]
+bg = "#1a1b26"
+surface = "#24283b"
+fg = "#c0caf5"
+fgdim = "#a9b1d6"
+muted = "#565f89"
+accent = "#7aa2f7"
+cyan = "#7dcfff"
+green = "#9ece6a"
+yellow = "#e0af68"
+orange = "#ff9e64"
+red = "#f7768e"
+purple = "#bb9af7"
+
+# ── Prompt character ────────────────────────────────────────────────────────
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
+
+# ── Identity ────────────────────────────────────────────────────────────────
+[username]
+disabled = false
+show_always = false
+style_user = "bold fgdim"
+style_root = "bold red"
+format = "[$user]($style) "
+
+[hostname]
+disabled = false
+ssh_only = true
+ssh_symbol = "󰌘 "
+trim_at = ".local"
+format = "[$ssh_symbol$hostname](bold red) "
+
+[sudo]
+disabled = false
+format = "[󰌾 ](bold red)"
+
+# ── Directory ───────────────────────────────────────────────────────────────
+[directory]
+style = "bold accent"
+read_only = " 󰌾"
+read_only_style = "red"
+truncation_length = 3
+truncate_to_repo = true
+truncation_symbol = "…/"
+home_symbol = "~"
+format = "[$read_only]($read_only_style)[󰉋 $path]($style) "
+
+# ── Git ─────────────────────────────────────────────────────────────────────
+[git_branch]
+symbol = "󰘬 "
+style = "bold purple"
+format = "[$symbol$branch(:$remote_branch)]($style) "
+truncation_length = 24
+truncation_symbol = "…"
+
+[git_state]
+style = "bold red"
+format = '[\($state( $progress_current/$progress_total)\)]($style) '
+cherry_pick = "[󰏫 cherry]($style)"
+rebase = "[󰏫 rebase]($style)"
+merge = "[󰏫 merge]($style)"
+revert = "[󰏫 revert]($style)"
+
+[git_status]
+style = "bold purple"
+ahead = " 󰞙 "
+behind = " 󰞀 "
+conflicted = " 󰞇 "
+deleted = " 󰆴 "
+diverged = " 󰓒 "
+modified = " 󰏫 "
+renamed = " 󰏠 "
+staged = " 󰄬 "
+stashed = " 󰏌 "
+untracked = " 󰋗 "
+
+[git_metrics]
+disabled = true
+
+[git_commit]
+disabled = true
+
+# ── Languages ───────────────────────────────────────────────────────────────
+[python]
+symbol = " "
+style = "bold green"
+pyenv_version_name = true
+detect_extensions = ["py", "ipynb"]
+detect_files = ["pyproject.toml", "requirements.txt", "setup.py", "tox.ini", "Pipfile", ".python-version"]
+detect_folders = [".venv", "venv"]
+format = '[$symbol${pyenv_prefix}(${version} )(\($virtualenv\) )]($style)'
+
+[nodejs]
+disabled = false
+symbol = "󰎙 "
+style = "bold green"
+format = "[$symbol($version )]($style)"
+
+[rust]
+symbol = "󱘗 "
+style = "bold orange"
+format = "[$symbol($version )]($style)"
+
+[golang]
+symbol = " "
+style = "bold cyan"
+format = "[$symbol($version )]($style)"
+
+# ── Timing & jobs ───────────────────────────────────────────────────────────
+[cmd_duration]
+min_time = 500
+show_milliseconds = false
+style = "bold yellow"
+format = "[󱎫 $duration]($style) "
+
+[jobs]
+symbol = "󰜺 "
+style = "bold yellow"
+threshold = 1
+format = "[$symbol$number]($style) "
+
+[status]
+disabled = true
+
+[line_break]
+disabled = false
+
+# ── Keep the prompt fast and quiet ──────────────────────────────────────────
+[package]
+disabled = true
+
+[direnv]
+disabled = true
+
+[nix_shell]
+disabled = true
+
+[docker_context]
+disabled = true
+
+[memory_usage]
+disabled = true
+
+[time]
+disabled = true
+
+[container]
+disabled = true
+
+[os]
+disabled = true
+
+[aws]
+disabled = true
+
+[gcloud]
+disabled = true

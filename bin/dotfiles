@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# dotfiles CLI entry point.
+
+set -Eeuo pipefail
+
+if [[ -n ${BASH_SOURCE[0]:-} ]]; then
+  _resolved=$(readlink -f -- "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")
+  _dir=$(cd -- "$(dirname -- "$_resolved")" && pwd)
+  REPO_ROOT=$(cd -- "$_dir/.." && pwd)
+  DOTFILES_SELF="$_resolved"
+else
+  echo "dotfiles must be executed as a Bash script." >&2
+  exit 1
+fi
+
+export REPO_ROOT DOTFILES_SELF
+
+# shellcheck source=../lib/common.sh
+source "$REPO_ROOT/lib/common.sh"
+# shellcheck source=../lib/detect.sh
+source "$REPO_ROOT/lib/detect.sh"
+# shellcheck source=../lib/state.sh
+source "$REPO_ROOT/lib/state.sh"
+# shellcheck source=../lib/ui.sh
+source "$REPO_ROOT/lib/ui.sh"
+# shellcheck source=../lib/packages.sh
+source "$REPO_ROOT/lib/packages.sh"
+# shellcheck source=../lib/configs.sh
+source "$REPO_ROOT/lib/configs.sh"
+# shellcheck source=../lib/fonts.sh
+source "$REPO_ROOT/lib/fonts.sh"
+# shellcheck source=../lib/shell.sh
+source "$REPO_ROOT/lib/shell.sh"
+# shellcheck source=../lib/install.sh
+source "$REPO_ROOT/lib/install.sh"
+# shellcheck source=../lib/cli.sh
+source "$REPO_ROOT/lib/cli.sh"
+
+if [[ -n ${DOTFILES_LOG_FILE:-} ]]; then
+  trap 'log_line "command failed: $BASH_COMMAND"' ERR
+fi
+
+main "$@"

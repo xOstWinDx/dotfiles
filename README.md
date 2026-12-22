@@ -1,279 +1,228 @@
-# Bootstrap - Modern Dotfiles & System Installer
+# dotfiles
 
-A cross-platform Python tool for bootstrapping development environments with support for Linux (Arch-based, Ubuntu, Debian, Fedora), macOS, and WSL.
+**Modern Linux workstation bootstrap.** One command opens a TUI, installs a curated toolchain, and turns a fresh Ubuntu or Arch machine into a fast, consistent, beautiful Bash environment.
 
-**Production-ready v1** with real package management, config deployment, shell setup, and optional pyenv integration.
-
-## Features
-
-- **Auto-detection**: Automatically detects OS, distribution, SSH sessions, and GUI availability
-- **Smart profiles**: `minimal`, `server`, `desktop`, `full` - or auto-selection based on environment
-- **Package management**: Supports apt, pacman, dnf, brew (winget for core packages)
-- **Safe deployment**: Backup existing configs, dry-run mode, idempotent operations
-- **Modern stack**: fish, starship, kitty, eza, fzf, zoxide and more
-- **Config manifest**: Platform and profile-aware config deployment via symlinks
-- **Rich UI**: Beautiful output with Rich library, graceful fallback to plain CLI
-- **Pyenv integration**: Optional Python version management
-- **Cross-platform**: Works on Linux (including Arch-based), macOS, and WSL
-
-## Quick Start
+No Python runtime. No fish migration. No manual symlink dance. Just Bash 5, a clean package plan, and a backing-out strategy for every file it touches.
 
 ```bash
-# Clone repository
+curl -fsSL https://raw.githubusercontent.com/xOstWinDx/dotfiles/main/install.sh | bash
+```
+
+Or clone and run (works even if the executable bit was lost in a Windows checkout):
+
+```bash
 git clone https://github.com/xOstWinDx/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate
-
-# Install dependencies (with Rich for pretty UI)
-pip install click rich
-
-# Check system info
-python -m bootstrap doctor
-
-# Install with auto-detected profile
-python -m bootstrap install
-
-# Or specify profile with dry-run preview
-python -m bootstrap install --profile desktop --dry-run
+bash install.sh
 ```
 
-## Installation Profiles
+---
 
-| Profile | Description | Packages |
-|---------|-------------|----------|
-| `minimal` | Core tools only | git, curl, jq, starship |
-| `server` | Server-friendly stack | minimal + fish, fzf, zoxide, micro, ripgrep, fastfetch |
-| `desktop` | Full desktop experience | server + btop, bat, fd, eza, lazygit |
-| `full` | Complete development environment | desktop + lazydocker, gh, delta, tmux, direnv, kitty |
+## What it does
 
-### Profile Auto-Selection Logic
+- **Curated toolchain** across sysv-style apt and rolling-release pacman systems.
+- **A real terminal UI** built with [gum](https://github.com/charmbracelet/gum): profile picker, confirmations, spinners, and a summary card.
+- **Modern Bash** with Starship, fzf, zoxide, direnv, mise, Atuin, completion, and useful aliases/functions.
+- **Cohesive Tokyo Night theme** for Kitty, Starship, tmux, btop, Micro, fzf, bat, and the Bash fallback prompt.
+- **Nerd Font setup** for desktop installs.
+- **Safe deployment**: symlinks for read-only configs, copies for self-modifying ones, timestamped backups, managed shell blocks that preserve your distro's `.bashrc`.
+- **Idempotent and resumable**: re-run after failures; completed steps are kept and conflicts are backed up again if needed.
+- **No hidden state**: everything lives in the repository; user state lives under `~/.local/state/dotfiles`.
 
-- **SSH session detected** → `server` profile
-- **No GUI available** → `server` profile  
-- **Desktop with GUI** → `desktop` profile
-- **WSL detected** → `desktop` profile (no Kitty by default)
+## Supported systems
 
-## CLI Commands
+| System | Package management | Notes |
+|---|---|---|
+| Ubuntu 24.04 LTS | apt | Modern tools absent from apt are installed from official release binaries |
+| Ubuntu 26.04 LTS | apt | Same |
+| Ubuntu-based desktops (Linux Mint, Pop!_OS) | apt | Same package set as their Ubuntu base |
+| Debian 12+ | apt | Best effort; packages available in Debian are installed, missing ones are reported |
+| Arch Linux | pacman | Full `pacman -Syu` when packages are missing |
+| CachyOS / EndeavourOS / Manjaro | pacman | Detected through `os-release` |
+
+Requires **Bash 5+**, `git`, and `curl` or `wget`; the bootstrap script can install those prerequisites on a bare apt/pacman system. Supported architectures: `x86_64` and `aarch64`.
+
+## Profiles
+
+| Profile | For | Included |
+|---|---|---|
+| `minimal` | Containers, tiny VMs, a shell you can carry anywhere | core CLI tools + Bash config + Starship |
+| `server` | Headless and SSH machines | minimal + tmux, Micro, btop, fastfetch, tealdeer, duf, delta, gh, lazygit, lazydocker, mise, uv, Atuin |
+| `desktop` | Workstations | server + Kitty + JetBrainsMono Nerd Font + fontconfig |
+
+Interactive installs let you choose a profile. The default is automatic: SSH or no GUI session → `server`; desktop session → `desktop`. The chosen profile is saved so `dotfiles update` can re-apply it.
+
+## Usage
 
 ```bash
-# Install dotfiles and packages
-bootstrap install               # Auto-detect profile
-bootstrap install --profile desktop
-bootstrap install --dry-run    # Preview without changes
-bootstrap install --yes       # Non-interactive mode
+# interactive TUI (default)
+dotfiles
 
-# Pyenv setup (optional)
-bootstrap install --pyenv      # Force pyenv installation
-bootstrap install --no-pyenv   # Skip pyenv prompt
+# explicit profile
+dotfiles install --profile desktop
 
-# Selective installation
-bootstrap install --skip-packages  # Only deploy configs
-bootstrap install --skip-configs   # Only install packages
+# preview without changing anything
+dotfiles install --dry-run --yes --profile server
 
-# System info and planning
-bootstrap doctor              # Check system dependencies
-bootstrap plan               # Show what would be installed
-bootstrap profile-ls          # List available profiles
-bootstrap packages-ls         # List available packages
+# non-interactive install
+dotfiles install --yes --profile server
+
+# only configs / only packages
+dotfiles deploy
+dotfiles install --skip-configs
+dotfiles install --skip-packages
+
+# pull the repo and re-apply the saved profile
+dotfiles update
+
+# inspect what is configured and what is missing
+dotfiles doctor
+
+# restore files from a backup
+dotfiles restore
+dotfiles restore ~/.local/state/dotfiles/backups/20261222-081918 --yes
 ```
 
-## Config Deployment
+### Options
 
-Bootstrap deploys configurations via symlinks from the repo to your home directory. The config manifest supports:
+| Option | Meaning |
+|---|---|
+| `-p, --profile <minimal|server|desktop>` | Select profile |
+| `-y, --yes` | Accept defaults; no prompts |
+| `--dry-run` | Show the plan; do not change system or config files |
+| `--skip-packages` | Skip packages and fonts |
+| `--skip-configs` | Skip config deployment and shell changes |
+| `--no-chsh` | Leave the login shell untouched |
+| `-v, --verbose` | Stream command output instead of hiding it behind spinners |
+| `--plain` | Force the ANSI/plain UI instead of gum |
 
-- **Platform filtering**: Linux, macOS, Windows
-- **Profile filtering**: Only deploy configs relevant to selected profile
-- **Conditional deployment**: GUI availability, Hyprland detection, etc.
-- **Backup**: Existing files are backed up before replacement
+## What gets installed
 
-### Deployable Configurations
+### Shell and navigation
 
-#### Fish Shell (Linux/macOS)
-- `~/.config/fish/config.fish` - Main config
-- `~/.config/fish/conf.d/00-env.fish` - Environment variables
-- `~/.config/fish/conf.d/10-interactive.fish` - Interactive settings
-- `~/.config/fish/conf.d/20-aliases.fish` - Shell aliases
-- `~/.config/fish/conf.d/40-fzf.fish` - FZF integration
-- `~/.config/fish/conf.d/50-zoxide.fish` - Zoxide integration
-- `~/.config/fish/conf.d/60-functions.fish` - Custom functions
+`bash`, `bash-completion`, `starship`, `fzf`, `zoxide`, `direnv`, `mise`, `uv`, `atuin`, `ripgrep`, `fd`, `bat`, `eza`
 
-#### Starship Prompt (Linux/macOS)
-- `~/.config/starship.toml` - Cross-shell prompt configuration
+### TUI and monitoring
 
-#### Kitty Terminal (Desktop only, Linux/macOS)
-- `~/.config/kitty/kitty.conf` - Terminal configuration
-- `~/.config/kitty/theme.conf` - Color theme
-- `~/.config/kitty/search.py` - Search kitten
-- `~/.config/kitty/scroll_mark.py` - Scroll mark kitten
+`btop`, `fastfetch`, `tealdeer` (`tldr`), `duf`, `tmux`, `micro`, `lazygit`, `lazydocker`, `gh`, `git-delta`, `gum`
 
-#### Micro Editor (Linux/macOS)
-- `~/.config/micro/settings.json` - Editor settings
-- `~/.config/micro/bindings.json` - Key bindings
+### Desktop
 
-#### Optional Hyprland Integration (Linux desktop)
-- `~/.config/fish/conf.d/99-auto-hypr.fish` - Hyprland auto-configuration
+`kitty`, `fontconfig`, **JetBrainsMono Nerd Font**
 
-## Shell Setup
+Tools that are not shipped by Ubuntu's archive (`starship`, `gum`, `fastfetch`, `lazygit`, `lazydocker`, `mise`, `uv`, `atuin`) are fetched from their official release binaries/installers into `~/.local/bin`. Arch provides them through official repositories.
 
-### Unix-like Systems (Linux/macOS)
+## Bash environment
 
-Bootstrap expects **fish shell** as the primary shell for server/desktop profiles:
+`~/.bashrc` stays distro-owned. The installer appends one managed block:
 
-1. Fish is installed via system package manager
-2. Config files are deployed via symlinks
-3. Starship prompt is configured
-4. Shell change (`chsh`) is **NOT** performed automatically
-
-To manually switch to fish:
 ```bash
-# Check current shell
-echo $SHELL
-
-# Change to fish (requires logout/login)
-chsh -s $(which fish)
+# >>> dotfiles >>>
+if [ -n "${BASH_VERSION:-}" ] && [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/bash/bashrc" ]; then
+  . "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/bash/bashrc"
+fi
+# <<< dotfiles <<<
 ```
 
-### Windows Strategy
+The same idea is applied to the active login file (`.bash_profile`, `.bash_login`, or `.profile`) only when needed.
 
-- **WSL**: Treated as Linux, full fish/kitty support
-- **Native Windows**: Basic package installation via winget only. No fish/kitty/micro configs (future work)
+Inside the managed Bash config:
 
-## Pyenv Integration (Optional)
+- `env.bash` — PATH, XDG dirs, editor/pager defaults, history settings
+- `theme.bash` — Tokyo Night ANSI palette for the fallback prompt
+- `aliases.bash` — guarded aliases for eza, bat, git, lazygit, lazydocker, navigation, package upgrades
+- `functions.bash` — `mkcd`, `take`, `bak`, `extract`, `serve`, `gclone`
+- `integrations.bash` — bash-completion, fzf, zoxide, direnv, mise, Atuin (with vendored bash-preexec), and Starship
+- `prompt.bash` — Starship when available, otherwise a fast Tokyo Night PS1
 
-Pyenv is offered for `server`, `desktop`, and `full` profiles:
+The login shell is switched to Bash automatically when possible (`--no-chsh` opts out; the current session keeps its old shell until you reopen it).
 
-1. **Interactive mode**: User is prompted to install pyenv
-2. **Non-interactive mode**: Requires `--pyenv` flag to install
-3. **Minimal profile**: Pyenv is never offered automatically
+## Config deployment
 
-When installed:
-- Build prerequisites are installed automatically
-- Latest recommended Python version is installed
-- Option to set as global default
-- Fish config is updated with pyenv initialization
+`XDG_CONFIG_HOME` is respected when set; the table below shows the default
+`~/.config` layout.
 
-## TUI / UX Strategy
+| Repository path | Target | Strategy |
+|---|---|---|
+| `configs/` | `~/.config/dotfiles` | Symlink |
+| `configs/starship.toml` | `~/.config/starship.toml` | Symlink |
+| `configs/bat/config` | `~/.config/bat/config` | Symlink |
+| `configs/micro/settings.json` | `~/.config/micro/settings.json` | Symlink |
+| `configs/micro/colorschemes/tokyonight.micro` | `~/.config/micro/colorschemes/tokyonight.micro` | Symlink |
+| `configs/tmux/tmux.conf` | `~/.tmux.conf` | Symlink |
+| `configs/fastfetch/config.jsonc` | `~/.config/fastfetch/config.jsonc` | Symlink |
+| `configs/btop/btop.conf` | `~/.config/btop/btop.conf` | Copy (btop writes to it) |
+| `configs/btop/themes/tokyonight.theme` | `~/.config/btop/themes/tokyonight.theme` | Symlink |
+| `configs/kitty/` | `~/.config/kitty` | Symlink (desktop only) |
+| `bin/dotfiles` | `~/.local/bin/dotfiles` | Executable launcher (`exec bash ...`) |
 
-Bootstrap uses **Rich** for beautiful output when available:
+Application config targets (starship, bat, btop, micro, fastfetch, kitty)
+follow `XDG_CONFIG_HOME` as well; tmux uses `~/.tmux.conf` for compatibility.
 
-```
-┌────────────────────────────────────────────────────────────┐
-│  Bootstrap Installation                                    │
-├────────────────────────────────────────────────────────────┤
-│  UI Level: rich                                           │
-│  Rich Available: True                                     │
-│  Platform: linux                                          │
-│  Package Manager: apt                                     │
-└────────────────────────────────────────────────────────────┘
-```
-
-**Graceful degradation**:
-- If Rich is installed → Rich-based UI with colors, tables, progress
-- If Rich is not installed → Plain ANSI-colored CLI output
-- If terminal is not interactive → Silent non-interactive mode
-
-## Package Management
-
-### Supported Package Managers
-
-| Manager | Platforms | Install Method |
-|---------|-----------|----------------|
-| apt | Debian/Ubuntu | `sudo apt install` |
-| pacman | Arch/Manjaro | `sudo pacman -S --needed` |
-| dnf | Fedora/RHEL | `sudo dnf install` |
-| brew | macOS | `brew install` |
-| winget | Windows | `winget install` |
-
-### Privilege Strategy
-
-- **Sudo caching**: Privileges are cached for 5 minutes
-- **Minimum privilege**: Only package installations require sudo
-- **No root shell by default**: Commands run with specific privilege escalation
-
-## Architecture
+Existing files that conflict are moved or copied into:
 
 ```
-bootstrap/
-├── cli.py                 # CLI interface (Click)
-├── detection.py           # System detection (OS, SSH, GUI)
-├── models.py              # Data models (Platform, ProfileType, etc.)
-├── privilege.py          # Sudo/UAC management with caching
-├── logging.py             # Structured logging with colors
-├── ui.py                  # Rich UI layer with CLI fallback
-├── core/
-│   └── installer.py      # Main orchestrator
-├── packages/
-│   ├── definitions.py    # Package definitions with platform mappings
-│   └── registry.py       # Installation logic
-├── profiles/
-│   └── definitions.py    # Profile definitions
+~/.local/state/dotfiles/backups/<timestamp>/
+├── files/          # original files and directories, preserving structure
+├── manifest.tsv    # target → backup mapping
+├── info
+└── displaced/      # created by `dotfiles restore`
+```
+
+`dotfiles restore` restores the paths recorded in a backup's manifest and moves the current versions into `displaced/`. Newly created paths that did not exist before the backup are left in place; run `dotfiles deploy` to re-apply the dotfiles.
+
+## Safety and failure handling
+
+- **Dry-run never installs or deploys.** It only prints the plan (a log file is still written).
+- **Package failures do not abort the whole install.** Config deployment, fonts, and shell setup still run; the final summary lists failures and exits non-zero.
+- **Re-running is safe.** Correct symlinks are skipped, identical copies are skipped, and managed blocks are updated in place.
+- **Backups are never silently overwritten.** Each run has its own timestamped backup directory; prefix collisions get a numeric suffix.
+- **Privilege escalation is lazy and minimal.** `sudo` is requested only when packages actually need installing; config-only runs never ask for a password.
+- **Arch package installation is done correctly.** When packages are missing, the installer runs `pacman -Syu --needed --noconfirm` instead of a partial `-Sy`.
+- **Logs live in** `~/.local/state/dotfiles/logs/`; failed commands point to the log. Use `--verbose` for inline output.
+- **No sudo for user tools.** Starship, gum, fastfetch, lazygit, lazydocker, mise, uv, and Atuin install into `~/.local/bin`.
+
+## Repository layout
+
+```
+.
+├── install.sh              # one-command bootstrap (also piped via curl)
+├── bin/dotfiles            # CLI dispatcher
+├── lib/
+│   ├── common.sh           # logging, colors, privileges
+│   ├── detect.sh           # distro, package manager, arch, GUI/SSH
+│   ├── ui.sh               # gum TUI + ANSI fallback
+│   ├── packages.sh         # package manifest, apt/pacman, upstream releases
+│   ├── configs.sh          # symlinks, copies, backups, managed shell blocks
+│   ├── fonts.sh            # Nerd Font installer
+│   ├── shell.sh            # chsh / login shell handling
+│   ├── install.sh          # install flow and summary
+│   ├── state.sh            # backup, restore, managed-block helpers
+│   └── cli.sh              # commands and argument parsing
 ├── configs/
-│   ├── registry.py       # Config deployment manifest
-│   └── symlinker.py      # Symlink-based deployment
-└── shell/
-    └── pyenv.py          # Pyenv installation manager
+│   ├── bash/               # Bash modules + vendored bash-preexec
+│   ├── kitty/              # kitty.conf + Tokyo Night theme
+│   ├── starship.toml
+│   ├── bat/config
+│   ├── btop/               # config + theme
+│   ├── micro/              # settings + Tokyo Night colorscheme
+│   ├── tmux/tmux.conf
+│   ├── fastfetch/config.jsonc
+│   └── inputrc
+├── Makefile
+└── LICENSE
 ```
 
-## Config Manifest Format
+## Customizing
 
-Configs are defined in `bootstrap/configs/registry.py`:
-
-```python
-ConfigManifest(
-    source=r'common/fish/config.fish',
-    target=r'.config/fish/config.fish',
-    platforms=[Platform.LINUX, Platform.MACOS],
-    profiles=[ProfileType.SERVER, ProfileType.DESKTOP, ProfileType.FULL],
-    description='Fish main config',
-)
-```
-
-## Dry Run Mode
-
-Preview all changes without making them:
-
-```bash
-bootstrap install --dry-run
-```
-
-Output:
-```
-[DRY RUN] Would deploy: Fish main config
-  Source: /home/user/dotfiles/configs/common/fish/config.fish
-  Target: /home/user/.config/fish/config.fish
-```
-
-## Installation
-
-### From Source
-
-```bash
-cd ~/dotfiles
-pip install -e .
-```
-
-### With Rich UI Support
-
-```bash
-pip install -e ".[tui]"
-```
-
-## Development
-
-```bash
-# Install dev dependencies
-pip install -e ".[dev]"
-
-# Run tests
-pytest
-
-# Format code
-ruff format bootstrap/
-```
+- **Colors:** each app config carries its own Tokyo Night values:
+  `configs/kitty/theme.conf`, `configs/starship.toml`, `configs/btop/themes/tokyonight.theme`,
+  `configs/micro/colorschemes/tokyonight.micro`, `configs/tmux/tmux.conf`, `configs/bash/theme.bash`.
+- **Packages:** edit `TOOL_APT`, `TOOL_PACMAN`, `TOOL_UPSTREAM` and the profile arrays in `lib/packages.sh`.
+- **Config links:** edit `_CONFIG_ENTRIES` in `lib/configs.sh` (`source|target|symlink|copy`).
+- **Shell behavior:** edit `configs/bash/`. Because `~/.config/dotfiles` is a symlink to `configs/`, changes are live for new shells immediately.
+- **Quality gate:** `make check` runs `bash -n` on scripts and configs, ShellCheck when installed, and `jq` validation of JSON configs.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE). `configs/bash/third_party/bash-preexec.sh` is MIT licensed by Ryan Caloras and contributors; see the bundled license file.

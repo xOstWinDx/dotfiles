@@ -1,40 +1,41 @@
-.PHONY: help venv install test clean doctor plan run
-
-VENV := venv
-PYTHON := $(VENV)/bin/python
-PIP := $(VENV)/bin/pip
+.PHONY: install deploy doctor update check help
 
 help:
-	@echo "Bootstrap - Modern Dotfiles Installer"
-	@echo ""
-	@echo "Usage:"
-	@echo "  make venv          Create virtual environment"
-	@echo "  make install       Install project and dependencies"
-	@echo "  make test          Run tests"
-	@echo "  make doctor        Check system info"
-	@echo "  make plan          Show dry-run installation plan"
-	@echo "  make clean         Clean temporary files"
+	@printf '%s\n' \
+	  'dotfiles — modern Linux workstation bootstrap' \
+	  '' \
+	  'Usage:' \
+	  '  make install   Run the interactive installer' \
+	  '  make deploy    Deploy configs and shell integration' \
+	  '  make doctor    Check the installation' \
+	  '  make update    Pull the repo and re-apply the saved profile' \
+	  '  make check     Syntax-check scripts and configs (uses shellcheck if present)'
 
-venv:
-	python -m venv $(VENV)
-	$(PIP) install --upgrade pip setuptools wheel
+install:
+	bash install.sh
 
-install: venv
-	$(PIP) install -e .
-	@if [ -f requirements-dev.txt ]; then $(PIP) install -r requirements-dev.txt; fi
+deploy:
+	bash bin/dotfiles deploy
 
-test: install
-	$(PYTHON) -m pytest
+doctor:
+	bash bin/dotfiles doctor
 
-doctor: install
-	$(PYTHON) -m bootstrap doctor
+update:
+	bash bin/dotfiles update
 
-plan: install
-	$(PYTHON) -m bootstrap install --dry-run
-
-run: install
-	$(PYTHON) -m bootstrap install
-
-clean:
-	rm -rf $(VENV) __pycache__ .pytest_cache *.egg-info
-	find . -type d -name "__pycache__" -exec rm -rf {} +
+check:
+	@set -e; \
+	for f in install.sh bin/dotfiles lib/*.sh configs/bash/*.bash; do \
+	  bash -n "$$f"; \
+	done; \
+	if command -v shellcheck >/dev/null 2>&1; then \
+	  shellcheck -x -f gcc install.sh bin/dotfiles lib/*.sh; \
+	else \
+	  echo "shellcheck not installed; syntax check passed"; \
+	fi
+	@if command -v jq >/dev/null 2>&1; then \
+	  for f in configs/micro/settings.json configs/fastfetch/config.jsonc; do \
+	    jq empty "$$f" >/dev/null; \
+	  done; \
+	  echo "JSON configs valid"; \
+	fi

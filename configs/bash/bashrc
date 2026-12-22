@@ -1,0 +1,30 @@
+# shellcheck shell=bash
+# Entry point sourced by ~/.bashrc via the managed dotfiles block.
+
+if [[ -n ${DOTFILES_BASH_LOADED:-} ]]; then
+  return 0
+fi
+DOTFILES_BASH_LOADED=1
+
+_dotfiles_bash_dir=${BASH_SOURCE[0]%/*}
+# shellcheck source=env.bash
+. "$_dotfiles_bash_dir/env.bash"
+
+# Non-interactive shells only need the environment.
+if [[ $- != *i* ]]; then
+  unset _dotfiles_bash_dir
+  return 0
+fi
+
+# shellcheck source=theme.bash
+. "$_dotfiles_bash_dir/theme.bash"
+# shellcheck source=functions.bash
+. "$_dotfiles_bash_dir/functions.bash"
+# shellcheck source=aliases.bash
+. "$_dotfiles_bash_dir/aliases.bash"
+# shellcheck source=integrations.bash
+. "$_dotfiles_bash_dir/integrations.bash"
+# shellcheck source=prompt.bash
+. "$_dotfiles_bash_dir/prompt.bash"
+
+unset _dotfiles_bash_dir

@@ -1,0 +1,42 @@
+color-link default "#c0caf5,#1a1b26"
+color-link comment "#565f89"
+
+color-link identifier "#7aa2f7"
+color-link identifier.class "#7aa2f7"
+color-link identifier.var "#7aa2f7"
+
+color-link constant "#ff9e64"
+color-link constant.number "#ff9e64"
+color-link constant.string "#9ece6a"
+
+color-link symbol "#bb9af7"
+color-link symbol.brackets "#c0caf5"
+color-link symbol.tag "#7aa2f7"
+
+color-link type "#7dcfff"
+color-link type.keyword "#e0af68"
+
+color-link special "#f7768e"
+color-link statement "#bb9af7"
+color-link preproc "#f7768e"
+
+color-link underlined "#7dcfff"
+color-link error "bold #f7768e"
+color-link todo "bold #e0af68"
+
+color-link diff-added "#9ece6a"
+color-link diff-modified "#e0af68"
+color-link diff-deleted "#f7768e"
+
+color-link gutter-error "#f7768e"
+color-link gutter-warning "#e0af68"
+
+color-link statusline "#c0caf5,#24283b"
+color-link tabbar "#c0caf5,#24283b"
+color-link indent-char "#414868"
+color-link line-number "#414868"
+color-link current-line-number "#7dcfff"
+
+color-link cursor-line "#24283b,#c0caf5"
+color-link color-column "#24283b"
+color-link type.extended "default"

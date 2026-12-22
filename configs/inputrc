@@ -1,0 +1,26 @@
+# Readline / inputrc configuration (used via INPUTRC)
+set editing-mode emacs
+set bell-style none
+
+set completion-ignore-case on
+set completion-map-case on
+set colored-completion-prefix on
+set colored-stats on
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+set skip-completed-text on
+set mark-directories on
+set mark-symlinked-directories on
+set enable-bracketed-paste on
+
+# Up/Down search history by the current prefix.
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward
+
+# Alt+Left / Alt+Right word movement.
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word
+"\e[1;3C": forward-word
+"\e[1;3D": backward-word

@@ -1,0 +1,5 @@
+# ShellCheck configuration for the multi-file Bash installer.
+source-path=SCRIPTDIR
+external-sources=true
+# Globals are shared across sourced modules; shellcheck analyzes files one by one.
+disable=SC2034,SC2153
