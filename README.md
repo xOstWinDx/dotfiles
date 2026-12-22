@@ -8,6 +8,8 @@ No Python runtime. No fish migration. No manual symlink dance. Just Bash 5, a cl
 curl -fsSL https://raw.githubusercontent.com/xOstWinDx/dotfiles/main/install.sh | bash
 ```
 
+If `~/dotfiles` already exists, the bootstrap fast-forwards it before applying, so re-running the same command upgrades an older checkout. Local modifications are never discarded; update skips when the checkout is dirty.
+
 Or clone and run (works even if the executable bit was lost in a Windows checkout):
 
 ```bash

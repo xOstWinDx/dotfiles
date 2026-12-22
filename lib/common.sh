@@ -22,7 +22,7 @@ if [[ -z ${HOME:-} ]]; then
   export HOME
 fi
 
-VERSION="2.0.1"
+VERSION="2.0.2"
 FAILURES=()
 record_failure() {
   FAILURES+=("$1")

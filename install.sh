@@ -44,7 +44,25 @@ install_prerequisites() {
   fi
 }
 
+update_checkout() {
+  if ! command -v git >/dev/null 2>&1; then
+    return 0
+  fi
+  if ! git -C "$REPO_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    return 0
+  fi
+  if [[ -n $(git -C "$REPO_DIR" status --porcelain --untracked-files=no 2>/dev/null) ]]; then
+    printf '\n==> Existing checkout in %s has local changes; skipping update.\n' "$REPO_DIR" >&2
+    return 0
+  fi
+  printf '\n==> Updating existing checkout in %s\n' "$REPO_DIR" >&2
+  if ! git -C "$REPO_DIR" pull --ff-only; then
+    printf 'warning: could not update %s; continuing with the current checkout.\n' "$REPO_DIR" >&2
+  fi
+}
+
 if [[ -f "$REPO_DIR/bin/dotfiles" ]]; then
+  update_checkout
   if [[ ${1:-} == install ]]; then
     shift
   fi
