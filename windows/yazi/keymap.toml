@@ -1,0 +1,5 @@
+[mgr]
+prepend_keymap = [
+    { on = "й", run = "quit", desc = "Выйти с переходом в текущую папку" },
+    { on = "Й", run = "quit --no-cwd-file", desc = "Выйти без смены папки" },
+]

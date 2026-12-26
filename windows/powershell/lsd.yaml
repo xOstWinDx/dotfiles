@@ -1,0 +1,23 @@
+classic: false
+blocks:
+  - permission
+  - size
+  - date
+  - name
+color:
+  when: auto
+  theme: default
+date: '+%d.%m.%y %H:%M'
+icons:
+  when: always
+  theme: fancy
+  separator: '  '
+indicators: false
+layout: grid
+size: short
+permission: rwx
+sorting:
+  column: name
+  reverse: false
+  dir-grouping: first
+hyperlink: auto

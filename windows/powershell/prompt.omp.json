@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": true,
+  "pwd": "osc99",
+  "console_title_template": "{{ .Folder }} · pwsh{{ if .Root }} · admin{{ end }}",
+  "palette": {
+    "ink": "#11111b", "panel": "#313244", "muted": "#a6adc8",
+    "blue": "#89b4fa", "lavender": "#b4befe", "mauve": "#cba6f7",
+    "teal": "#94e2d5", "peach": "#fab387", "red": "#f38ba8"
+  },
+  "blocks": [
+    {
+      "type": "prompt", "alignment": "left",
+      "segments": [
+        {
+          "type": "session", "style": "diamond", "leading_diamond": "",
+          "foreground": "p:ink", "background": "p:mauve",
+          "background_templates": ["{{ if .Root }}p:peach{{ end }}"],
+          "template": "{{ if .SSHSession }} {{ .UserName }}@{{ .HostName }}{{ else }}{{ if .Root }} admin{{ end }}{{ end }} "
+        },
+        {
+          "type": "path", "style": "diamond", "trailing_diamond": "",
+          "foreground": "p:lavender", "background": "p:panel",
+          "template": " {{ if eq .Path \"~\" }}{{ else }}{{ end }} {{ .Path }} ",
+          "options": { "style": "agnoster_short", "max_depth": 3, "folder_icon": "…", "folder_separator_icon": "/" }
+        },
+        {
+          "type": "git", "style": "plain", "foreground": "p:teal",
+          "template": "  {{ .HEAD }}{{ if .Working.Changed }} <p:peach>{{ .Working.String }}</>{{ end }}{{ if .Staging.Changed }} <#a6e3a1>✓{{ .Staging.String }}</>{{ end }}{{ if gt .Ahead 0 }} ↑{{ .Ahead }}{{ end }}{{ if gt .Behind 0 }} ↓{{ .Behind }}{{ end }}{{ if gt .StashCount 0 }} ≡{{ .StashCount }}{{ end }}",
+          "options": { "branch_icon": " ", "no_commits_icon": " ", "commit_icon": " ", "tag_icon": " " }
+        },
+        {
+          "type": "python", "style": "plain", "foreground": "p:peach",
+          "template": "   {{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }}",
+          "options": { "display_mode": "environment", "fetch_virtual_env": true }
+        },
+        {
+          "type": "executiontime", "style": "plain", "foreground": "p:muted",
+          "template": "   {{ .FormattedMs }}", "options": { "threshold": 2000 }
+        },
+        {
+          "type": "status", "style": "plain", "foreground": "p:red",
+          "template": "   exit {{ .Code }}", "options": { "always_enabled": false }
+        }
+      ]
+    },
+    {
+      "type": "prompt", "alignment": "left", "newline": true,
+      "segments": [
+        { "type": "text", "style": "plain", "foreground": "p:teal", "foreground_templates": ["{{ if gt .Code 0 }}p:red{{ end }}"], "template": "❯" }
+      ]
+    }
+  ],
+  "transient_prompt": { "foreground": "p:blue", "background": "transparent", "template": "{{ .Folder }} <p:muted>❯</> " }
+}

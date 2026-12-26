@@ -1,0 +1,8 @@
+# Loaded only by the omp profile in Windows Terminal.
+tui:
+  screen: fullscreen
+  mouse: true
+  titleState: true
+display:
+  toolActivity: concise
+  subagentLivePreview: true

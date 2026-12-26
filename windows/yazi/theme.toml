@@ -1,0 +1,29 @@
+#:schema https://yazi-rs.github.io/schemas/theme.json
+[mgr]
+cwd = { fg = "#94e2d5", bold = true }
+border_style = { fg = "#585b70" }
+find_keyword = { fg = "#f9e2af", bold = true, underline = true }
+find_position = { fg = "#f5c2e7", bold = true }
+
+[indicator]
+parent = { fg = "#cdd6f4", bg = "#313244" }
+current = { fg = "#11111b", bg = "#b4befe", bold = true }
+preview = { underline = true }
+
+[tabs]
+active = { fg = "#11111b", bg = "#cba6f7", bold = true }
+inactive = { fg = "#b4befe", bg = "#313244" }
+
+[mode]
+normal_main = { fg = "#11111b", bg = "#89b4fa", bold = true }
+normal_alt = { fg = "#89b4fa", bg = "#313244" }
+select_main = { fg = "#11111b", bg = "#a6e3a1", bold = true }
+select_alt = { fg = "#a6e3a1", bg = "#313244" }
+unset_main = { fg = "#11111b", bg = "#f38ba8", bold = true }
+unset_alt = { fg = "#f38ba8", bg = "#313244" }
+
+[status]
+perm_type = { fg = "#b4befe" }
+perm_read = { fg = "#94e2d5" }
+perm_write = { fg = "#fab387" }
+perm_exec = { fg = "#f38ba8" }

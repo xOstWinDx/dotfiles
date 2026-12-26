@@ -10,3 +10,6 @@ configs/** text eol=lf
 *.bash text eol=lf
 *.micro text eol=lf
 *.theme text eol=lf
+*.ps1 text eol=lf
+*.ans -text
+*.png binary

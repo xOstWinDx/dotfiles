@@ -1,16 +1,113 @@
 # dotfiles
 
-**Modern Linux workstation bootstrap.** One command opens a TUI, installs a curated toolchain, and turns a fresh Ubuntu or Arch machine into a fast, consistent, beautiful Bash environment.
+Два независимых способа настроить терминал: **Windows Terminal + PowerShell 7** с Catppuccin Mocha и **Bash + Starship** с Tokyo Night на Linux. На Windows не нужны WSL, Bash и заранее установленный Git. На Linux не нужен PowerShell.
 
-No Python runtime. No fish migration. No manual symlink dance. Just Bash 5, a clean package plan, and a backing-out strategy for every file it touches.
+[Windows](#windows) · [Клавиши и агенты](#клавиши-и-агенты) · [Резервные копии](#резервные-копии-в-windows) · [Linux](#linux) · [Проверка проекта](#проверка-проекта)
+
+## Windows
+
+### Установка одной командой
+
+Откройте **Windows PowerShell** из меню «Пуск» от обычного пользователя. Если репозиторий уже скачан, выполните в его папке:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -WithOmp
+```
+
+**На новом компьютере** скопируйте следующий блок целиком. Это одна команда PowerShell: она скачивает снимок ветки `main` с GitHub, распаковывает его во временную папку, запускает тот же `install.ps1` и удаляет временные файлы. Установленные конфиги не зависят от этой папки.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $dir = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+    try {
+        Invoke-WebRequest -UseBasicParsing https://codeload.github.com/xOstWinDx/dotfiles/zip/refs/heads/main -OutFile "$dir.zip"
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory("$dir.zip", $dir)
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$dir\dotfiles-main\install.ps1" -WithOmp
+        if ($LASTEXITCODE) { throw "Установка завершилась с кодом $LASTEXITCODE. См. сообщение выше." }
+    } finally {
+        Remove-Item -LiteralPath "$dir.zip", $dir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+```
+
+`-WithOmp` устанавливает [oh-my-pi](https://github.com/can1357/oh-my-pi) для работы с ИИ. Если агент не нужен, уберите ключ. Уже установленный `omp.exe` обнаруживается автоматически. **Oh My Posh** — отдельная программа, она отвечает только за вид приглашения PowerShell.
+
+Ориентир — актуальная Windows 11 x64, штатный Windows PowerShell 5.1, доступ к GitHub, WinGet и PowerShell Gallery. Сначала установщик ищет PowerShell 7.5+ и WinGet, при необходимости регистрирует App Installer или восстанавливает его через `Microsoft.WinGet.Client`. Затем устанавливает недостающие программы. WinGet принимает условия источника и пакетов; отдельные установщики могут показать запрос UAC. Запускать весь скрипт от администратора не требуется.
+
+Скачивайте код из доверенной ветки. Чтобы сначала его проверить, используйте локальную копию и `-DryRun`. `Bypass` действует только в процессе установки: скрипт не меняет политику Windows или PowerShell в реестре и не разблокирует файлы целыми каталогами. Если постоянная политика не задана, настроенная вкладка запускает `pwsh` с `RemoteSigned`. Явные ограничения и групповые политики остаются в силе.
+
+После установки **закройте все окна Windows Terminal и откройте его снова**, чтобы обновились шрифты и `PATH`. Введите `devhelp` для краткой памятки. Если пакет не установился, причина появится сразу, а в конце останется список пропусков. Исправьте причину и повторите ту же команду: уже установленные инструменты пропускаются.
+
+### Что получится
+
+| Область | Настройка |
+| --- | --- |
+| Windows Terminal | Стабильная версия, PowerShell по умолчанию, Catppuccin Mocha, JetBrainsMono Nerd Font Mono 11, полупрозрачный фон и приглушённые неактивные панели. |
+| Каретка | Мигающая вертикальная черта. Локальный [шейдер](windows/terminal/caret.hlsl) укорачивает и утолщает её, не меняя системный курсор. Это экспериментальная функция Terminal. |
+| Приглашение | [Oh My Posh](windows/powershell/prompt.omp.json): текущий каталог, ветка и изменения Git, Python-окружение, долгие команды и ненулевой код выхода. Предыдущие приглашения сворачиваются. |
+| Ввод | PSReadLine, подсказки из истории, поиск через `fzf`, дополнение SSH по именам `Host` из локального `~/.ssh/config`, значки Terminal-Icons. |
+| Файлы | `lsd`, `fd`, `rg`, `bat`, `zoxide`, Yazi с русскими клавишами выхода. `ff` ищет файлы с предпросмотром, `z` переходит к часто посещаемым папкам. |
+| Разработка | Git for Windows, `posh-git`, `lazygit`, `delta` для просмотра изменений, `uv` для Python. `venv` активирует существующее `.venv`. |
+| Система | `btm` открывает монитор bottom. Fastfetch с ANSI-пейзажем показывается в домашней папке в окне Terminal от 100×28, а не в каждой панели проекта. |
+
+Интерактивная часть профиля не загружается в обычных запусках `pwsh -File`, `pwsh -Command`, `-NonInteractive` и при перенаправленном вводе или выводе. Программы и агенты не получают приветствие и цветное приглашение вместо результата команды.
+
+### Клавиши и агенты
+
+| Клавиши | Действие |
+| --- | --- |
+| `Tab`, `↑` / `↓`, `→` | Меню автодополнения, поиск по префиксу, принятие подсказки. |
+| `Ctrl+R` / `Ctrl+T` | Найти команду в истории без автоматического выполнения / вставить путь к файлу. |
+| `Alt+C` / `Alt+С` | Открыть Yazi. `q` или `й` — перейти в выбранную папку, `Q` или `Й` — остаться в исходной. |
+| `Alt+O` / `Alt+Щ` | Открыть `omp` в **текущей папке**. От 132 колонок — справа в панели шириной 62%, в узком окне — в новой вкладке. |
+| `Alt+Shift+D` | Разделить вкладку с текущим профилем. |
+| `Alt+Shift+Z` | Развернуть активную панель или вернуться к разделённому виду. |
+| `Alt+стрелка` / `Ctrl+Shift+W` | Перейти в соседнюю панель / закрыть активную. Последняя панель закрывает вкладку. |
+| `Alt+Enter` | Передать сочетание приложению вместо переключения Terminal на полный экран. |
+
+В профиле `omp` — компактный вывод инструментов, просмотр работы субагентов, мышь, состояние в заголовке и уведомление на панели задач. [Дополнительный конфиг](windows/terminal/omp.yml) передаётся только этому профилю. Провайдера и вход в аккаунт настройте в самом агенте. Скрипт не переносит `~/.omp`, токены, историю, ключи SSH, адреса серверов или персональные GUID дистрибутивов WSL.
+
+### Управление и обновление
+
+Команды ниже выполняются из локальной копии репозитория в PowerShell 7.5+. Если выполнение локальных сценариев ограничено, используйте `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` с теми же аргументами.
+
+```powershell
+.\install.ps1 Install -DryRun -WithOmp       # план без загрузок и изменений
+.\install.ps1 Doctor -WithOmp                # чего не хватает и какие файлы отличаются
+.\install.ps1 Deploy                         # только конфиги, без установки программ
+.\install.ps1 Deploy -TargetRoot .\preview   # отдельное дерево файлов вместо живого профиля
+.\install.ps1 Restore -DryRun                # посмотреть, что вернёт последний снимок
+.\install.ps1 Restore                        # вернуть состояние до последнего изменения
+```
+
+Для обновления скачайте новую версию или выполните `git pull --ff-only` и повторите `Install` либо `Deploy`. При установке из временного архива можно просто повторить команду с GitHub. `Deploy` подключает `omp` и конфиг Delta только при наличии соответствующих программ. `Doctor` завершится с кодом `1`, если нашёл пропуски или отличия. Скрипт не запускает общее обновление всех пакетов Windows.
+
+### Резервные копии в Windows
+
+- **Terminal:** меняются общие параметры оформления, профиль PowerShell, профиль установленного `omp` и одноимённая тема. Остальные профили, схемы и занятые сочетания сохраняются. Цель — `LocalState\settings.json` стабильного приложения `Microsoft.WindowsTerminal`, не Preview. При изменении JSONC форматируется заново; комментарии остаются в резервной копии. Пустой файл или файл из нулевых байтов создаётся заново. Для замены другого неразбираемого JSON нужен явный `Deploy -RepairTerminal`.
+- **PowerShell:** в `$PROFILE.CurrentUserAllHosts` добавляется блок `# >>> dotfiles >>>` … `# <<< dotfiles <<<`. Содержимое вне блока остаётся. Если уже есть старый профиль с собственным запуском Oh My Posh или Starship, сначала изучите его. `Deploy -ReplaceProfile` **заменит весь этот файл** загрузчиком с резервной копией. Отдельный `Microsoft.PowerShell_profile.ps1` не изменяется.
+- **Файлы:** скрипты, темы и шейдер копируются в `%LOCALAPPDATA%\dotfiles`. Fastfetch использует `~/.config/fastfetch`, Yazi — `%APPDATA%\yazi\config`, bottom — `%APPDATA%\bottom`. Настройки этих утилит заменяются с копией. Для Delta добавляется блок в начало `~/.config/git/config` (учитывается `XDG_CONFIG_HOME`), так что личные настройки ниже и в `~/.gitconfig` имеют приоритет.
+
+Перед записью меняющихся файлов создаётся снимок в `%LOCALAPPDATA%\dotfiles\backups\<дата-время-id>`. Если всё актуально, нового снимка нет. Для выбора конкретного снимка:
+
+```powershell
+Get-ChildItem "$env:LOCALAPPDATA\dotfiles\backups" -Directory
+.\install.ps1 Restore -Backup '<имя каталога>'
+```
+
+`Restore` возвращает исходные байты, убирает файлы, которых раньше не было, и сохраняет вытесняемые версии в новом снимке. Это откат **файлов выбранного запуска**, а не удаление программ, модулей или шрифтов. Снимки могут содержать личные настройки: не публикуйте их. Для дерева `-TargetRoot` укажите тот же путь и при восстановлении.
+
+## Linux
+
+### Быстрый старт
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/xOstWinDx/dotfiles/main/install.sh | bash
 ```
 
-If `~/dotfiles` already exists, the bootstrap fast-forwards it before applying, so re-running the same command upgrades an older checkout. Local modifications are never discarded; update skips when the checkout is dirty.
-
-Or clone and run (works even if the executable bit was lost in a Windows checkout):
+Или сначала скачайте и изучите код:
 
 ```bash
 git clone https://github.com/xOstWinDx/dotfiles.git ~/dotfiles
@@ -18,213 +115,57 @@ cd ~/dotfiles
 bash install.sh
 ```
 
----
+Нужен Bash 5. Основные цели: Ubuntu 24.04/26.04, Mint, Pop!_OS, Arch Linux, CachyOS, EndeavourOS и Manjaro; Debian 12+ — по возможности. Архитектуры `x86_64` и `aarch64`. Установщик использует `apt` или `pacman`, а для системных пакетов может потребоваться `sudo`. На Arch установка недостающих пакетов идёт через `pacman -Syu --needed --noconfirm`: учитывайте полное обновление системы.
 
-## What it does
+При запуске через `curl` скрипт подготавливает Git, `curl` или `wget` и сертификаты, клонирует репозиторий в `~/dotfiles` либо обновляет чистую копию через `git pull --ff-only`. Расположение и источник можно задать переменными `DOTFILES_DIR` и `DOTFILES_REPO_URL`. При запуске из скачанного репозитория используется эта копия. Не удаляйте её после установки: конфиги подключаются ссылками.
 
-- **Curated toolchain** across sysv-style apt and rolling-release pacman systems.
-- **A real terminal UI** built with [gum](https://github.com/charmbracelet/gum): profile picker, confirmations, spinners, and a summary card.
-- **Modern Bash** with Starship, fzf, zoxide, direnv, mise, Atuin, completion, and useful aliases/functions.
-- **Cohesive Tokyo Night theme** for Kitty, Starship, tmux, btop, Micro, fzf, bat, and the Bash fallback prompt.
-- **Nerd Font setup** for desktop installs.
-- **Safe deployment**: symlinks for read-only configs, copies for self-modifying ones, timestamped backups, managed shell blocks that preserve your distro's `.bashrc`.
-- **Idempotent and resumable**: re-run after failures; completed steps are kept and conflicts are backed up again if needed.
-- **No hidden state**: everything lives in the repository; user state lives under `~/.local/state/dotfiles`.
+### Профили
 
-## Supported systems
+| Профиль | Состав |
+| --- | --- |
+| `minimal` | Bash, `bash-completion`, Git, `curl`, `wget`, `jq`, `unzip`, `fzf`, `zoxide`, `ripgrep`, `fd`, `bat`, `eza`, `direnv`, Starship. |
+| `server` | Всё из `minimal`, а также `tmux`, `micro`, `btop`, Fastfetch, `tealdeer`, `duf`, Git Delta, `gh`, `lazygit`, `lazydocker`, `mise`, `uv`, Atuin и `gum`. |
+| `desktop` | Всё из `server`, а также Kitty, `fontconfig` и JetBrainsMono Nerd Font. |
 
-| System | Package management | Notes |
-|---|---|---|
-| Ubuntu 24.04 LTS | apt | Modern tools absent from apt are installed from official release binaries |
-| Ubuntu 26.04 LTS | apt | Same |
-| Ubuntu-based desktops (Linux Mint, Pop!_OS) | apt | Same package set as their Ubuntu base |
-| Debian 12+ | apt | Best effort; packages available in Debian are installed, missing ones are reported |
-| Arch Linux | pacman | Full `pacman -Syu` when packages are missing |
-| CachyOS / EndeavourOS / Manjaro | pacman | Detected through `os-release` |
-
-Requires **Bash 5+**, `git`, and `curl` or `wget`; the bootstrap script can install those prerequisites on a bare apt/pacman system. Supported architectures: `x86_64` and `aarch64`.
-
-## Profiles
-
-| Profile | For | Included |
-|---|---|---|
-| `minimal` | Containers, tiny VMs, a shell you can carry anywhere | core CLI tools + Bash config + Starship |
-| `server` | Headless and SSH machines | minimal + tmux, Micro, btop, fastfetch, tealdeer, duf, delta, gh, lazygit, lazydocker, mise, uv, Atuin |
-| `desktop` | Workstations | server + Kitty + JetBrainsMono Nerd Font + fontconfig |
-
-Interactive installs let you choose a profile. The default is automatic: SSH or no GUI session → `server`; desktop session → `desktop`. The chosen profile is saved so `dotfiles update` can re-apply it.
-
-## Usage
+Автовыбор: с графической сессией — `desktop`, по SSH или без графики — `server`. В интерактивном режиме доступен выбор через `gum` или текстовое меню. При подключении по SSH шрифт для значков нужен на клиенте, где работает терминал. Утилиты, полученные из релизов проектов, устанавливаются в `~/.local/bin`.
 
 ```bash
-# interactive TUI (default)
-dotfiles
-
-# explicit profile
-dotfiles install --profile desktop
-
-# preview without changing anything
+bash install.sh --profile desktop
 dotfiles install --dry-run --yes --profile server
-
-# non-interactive install
-dotfiles install --yes --profile server
-
-# only configs / only packages
-dotfiles deploy
-dotfiles install --skip-configs
-dotfiles install --skip-packages
-
-# pull the repo and re-apply the saved profile
-dotfiles update
-
-# inspect what is configured and what is missing
+dotfiles install --profile minimal --no-chsh
+dotfiles install --skip-configs       # только программы и шрифты
+dotfiles deploy                       # конфиги и интеграция оболочки
+dotfiles update                       # git pull --ff-only и повторная настройка
 dotfiles doctor
-
-# restore files from a backup
-dotfiles restore
-dotfiles restore ~/.local/state/dotfiles/backups/20261222-081918 --yes
+dotfiles restore                      # последняя резервная копия
+dotfiles restore "$HOME/.local/state/dotfiles/backups/<имя>" --yes
+dotfiles help
 ```
 
-### Options
+Без подкоманды `dotfiles` запускает установку. `-p` — профиль, `-y` — без вопросов, `--skip-packages` — без программ и шрифтов, `--no-chsh` — не менять оболочку входа, `-v` — подробный вывод, `--plain` — без оформления. В `--dry-run` сохраняется только журнал. При частичных ошибках установщик сообщает о них и возвращает ненулевой код; повторный запуск можно делать после исправления причины.
 
-| Option | Meaning |
-|---|---|
-| `-p, --profile <minimal|server|desktop>` | Select profile |
-| `-y, --yes` | Accept defaults; no prompts |
-| `--dry-run` | Show the plan; do not change system or config files |
-| `--skip-packages` | Skip packages and fonts |
-| `--skip-configs` | Skip config deployment and shell changes |
-| `--no-chsh` | Leave the login shell untouched |
-| `-v, --verbose` | Stream command output instead of hiding it behind spinners |
-| `--plain` | Force the ANSI/plain UI instead of gum |
+Откройте новый терминал или выполните `exec bash -l`. Полезные команды: `ll`, `lt`, `z`, `gs`, `gd`, `gl`, `mkcd`, `take`, `bak`, `extract`, `serve`, `gclone`. В `tmux` после `Ctrl+B` клавиши `%` и `"` делят окно в текущей папке, `c` открывает новое окно, `r` перечитывает конфиг.
 
-## What gets installed
+### Файлы и откат в Linux
 
-### Shell and navigation
+`~/.local/bin/dotfiles` запускает CLI. Каталог `configs/` подключается как `${XDG_CONFIG_HOME:-~/.config}/dotfiles`. Отдельные ссылки ведут к настройкам Starship, bat, micro, tmux, Fastfetch, теме btop и, на десктопе, Kitty. Рабочий `btop.conf` копируется. В `~/.bashrc` и при необходимости в активный файл входа добавляется управляемый блок. Вне него личные строки сохраняются.
 
-`bash`, `bash-completion`, `starship`, `fzf`, `zoxide`, `direnv`, `mise`, `uv`, `atuin`, `ripgrep`, `fd`, `bat`, `eza`
+В `${XDG_STATE_HOME:-~/.local/state}/dotfiles` хранятся выбранный профиль, журналы и `backups/<дата-время>/` с `files/`, `manifest.tsv` и `info`. `restore` восстанавливает пути из манифеста, складывает вытесненные файлы в `displaced/` и не удаляет программы или новые файлы, которых нет в манифесте.
 
-### TUI and monitoring
-
-`btop`, `fastfetch`, `tealdeer` (`tldr`), `duf`, `tmux`, `micro`, `lazygit`, `lazydocker`, `gh`, `git-delta`, `gum`
-
-### Desktop
-
-`kitty`, `fontconfig`, **JetBrainsMono Nerd Font**
-
-Tools that are not shipped by Ubuntu's archive (`starship`, `gum`, `fastfetch`, `lazygit`, `lazydocker`, `mise`, `uv`, `atuin`) are fetched from their official release binaries/installers into `~/.local/bin`. Arch provides them through official repositories.
-
-## Bash environment
-
-`~/.bashrc` stays distro-owned. The installer appends one managed block:
+## Проверка проекта
 
 ```bash
-# >>> dotfiles >>>
-if [ -n "${BASH_VERSION:-}" ] && [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/bash/bashrc" ]; then
-  . "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/bash/bashrc"
-fi
-# <<< dotfiles <<<
+make check                           # синтаксис Bash, ShellCheck и JSON при наличии утилит
 ```
 
-The same idea is applied to the active login file (`.bash_profile`, `.bash_login`, or `.profile`) only when needed.
-
-Inside the managed Bash config:
-
-- `env.bash` — PATH, XDG dirs, editor/pager defaults, history settings
-- `theme.bash` — Tokyo Night ANSI palette for the fallback prompt
-- `aliases.bash` — guarded aliases for eza, bat, git, lazygit, lazydocker, navigation, package upgrades
-- `functions.bash` — `mkcd`, `take`, `bak`, `extract`, `serve`, `gclone`
-- `integrations.bash` — bash-completion, fzf, zoxide, direnv, mise, Atuin (with vendored bash-preexec), and Starship
-- `prompt.bash` — Starship when available, otherwise a fast Tokyo Night PS1
-
-The login shell is switched to Bash automatically when possible (`--no-chsh` opts out; the current session keeps its old shell until you reopen it).
-
-## Config deployment
-
-`XDG_CONFIG_HOME` is respected when set; the table below shows the default
-`~/.config` layout.
-
-| Repository path | Target | Strategy |
-|---|---|---|
-| `configs/` | `~/.config/dotfiles` | Symlink |
-| `configs/starship.toml` | `~/.config/starship.toml` | Symlink |
-| `configs/bat/config` | `~/.config/bat/config` | Symlink |
-| `configs/micro/settings.json` | `~/.config/micro/settings.json` | Symlink |
-| `configs/micro/colorschemes/tokyonight.micro` | `~/.config/micro/colorschemes/tokyonight.micro` | Symlink |
-| `configs/tmux/tmux.conf` | `~/.tmux.conf` | Symlink |
-| `configs/fastfetch/config.jsonc` | `~/.config/fastfetch/config.jsonc` | Symlink |
-| `configs/btop/btop.conf` | `~/.config/btop/btop.conf` | Copy (btop writes to it) |
-| `configs/btop/themes/tokyonight.theme` | `~/.config/btop/themes/tokyonight.theme` | Symlink |
-| `configs/kitty/` | `~/.config/kitty` | Symlink (desktop only) |
-| `bin/dotfiles` | `~/.local/bin/dotfiles` | Executable launcher (`exec bash ...`) |
-
-Application config targets (starship, bat, btop, micro, fastfetch, kitty)
-follow `XDG_CONFIG_HOME` as well; tmux uses `~/.tmux.conf` for compatibility.
-
-Existing files that conflict are moved or copied into:
-
-```
-~/.local/state/dotfiles/backups/<timestamp>/
-├── files/          # original files and directories, preserving structure
-├── manifest.tsv    # target → backup mapping
-├── info
-└── displaced/      # created by `dotfiles restore`
+```powershell
+pwsh.exe -NoProfile -File .\tests\windows.ps1
 ```
 
-`dotfiles restore` restores the paths recorded in a backup's manifest and moves the current versions into `displaced/`. Newly created paths that did not exist before the backup are left in place; run `dotfiles deploy` to re-apply the dotfiles.
+Проверка Windows требует PowerShell 7.5+ и работает во временном каталоге без WinGet. Проверяются чистый профиль, слияние JSONC, две схемы горячих клавиш, `omp`, повторная установка, повреждённые настройки, откат и параллельная правка.
 
-## Safety and failure handling
+## Источники и лицензии
 
-- **Dry-run never installs or deploys.** It only prints the plan (a log file is still written).
-- **Package failures do not abort the whole install.** Config deployment, fonts, and shell setup still run; the final summary lists failures and exits non-zero.
-- **Re-running is safe.** Correct symlinks are skipped, identical copies are skipped, and managed blocks are updated in place.
-- **Backups are never silently overwritten.** Each run has its own timestamped backup directory; prefix collisions get a numeric suffix.
-- **Privilege escalation is lazy and minimal.** `sudo` is requested only when packages actually need installing; config-only runs never ask for a password.
-- **Arch package installation is done correctly.** When packages are missing, the installer runs `pacman -Syu --needed --noconfirm` instead of a partial `-Sy`.
-- **Logs live in** `~/.local/state/dotfiles/logs/`; failed commands point to the log. Use `--verbose` for inline output.
-- **No sudo for user tools.** Starship, gum, fastfetch, lazygit, lazydocker, mise, uv, and Atuin install into `~/.local/bin`.
+[WinGet и восстановление App Installer](https://learn.microsoft.com/windows/package-manager/winget/) · [PowerShell в Windows](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows) · [Профили PowerShell](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_profiles) · [Политики выполнения](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies) · [Оформление Terminal](https://learn.microsoft.com/windows/terminal/customize-settings/profile-appearance) · [Клавиши Terminal](https://learn.microsoft.com/windows/terminal/customize-settings/actions) · [Nerd Fonts и Oh My Posh](https://ohmyposh.dev/docs/installation/fonts) · [Git Delta](https://dandavison.github.io/delta/get-started.html).
 
-## Repository layout
-
-```
-.
-├── install.sh              # one-command bootstrap (also piped via curl)
-├── bin/dotfiles            # CLI dispatcher
-├── lib/
-│   ├── common.sh           # logging, colors, privileges
-│   ├── detect.sh           # distro, package manager, arch, GUI/SSH
-│   ├── ui.sh               # gum TUI + ANSI fallback
-│   ├── packages.sh         # package manifest, apt/pacman, upstream releases
-│   ├── configs.sh          # symlinks, copies, backups, managed shell blocks
-│   ├── fonts.sh            # Nerd Font installer
-│   ├── shell.sh            # chsh / login shell handling
-│   ├── install.sh          # install flow and summary
-│   ├── state.sh            # backup, restore, managed-block helpers
-│   └── cli.sh              # commands and argument parsing
-├── configs/
-│   ├── bash/               # Bash modules + vendored bash-preexec
-│   ├── kitty/              # kitty.conf + Tokyo Night theme
-│   ├── starship.toml
-│   ├── bat/config
-│   ├── btop/               # config + theme
-│   ├── micro/              # settings + Tokyo Night colorscheme
-│   ├── tmux/tmux.conf
-│   ├── fastfetch/config.jsonc
-│   └── inputrc
-├── Makefile
-└── LICENSE
-```
-
-## Customizing
-
-- **Colors:** each app config carries its own Tokyo Night values:
-  `configs/kitty/theme.conf`, `configs/starship.toml`, `configs/btop/themes/tokyonight.theme`,
-  `configs/micro/colorschemes/tokyonight.micro`, `configs/tmux/tmux.conf`, `configs/bash/theme.bash`.
-- **Packages:** edit `TOOL_APT`, `TOOL_PACMAN`, `TOOL_UPSTREAM` and the profile arrays in `lib/packages.sh`.
-- **Config links:** edit `_CONFIG_ENTRIES` in `lib/configs.sh` (`source|target|symlink|copy`).
-- **Shell behavior:** edit `configs/bash/`. Because `~/.config/dotfiles` is a symlink to `configs/`, changes are live for new shells immediately.
-- **Quality gate:** `make check` runs `bash -n` on scripts and configs, ShellCheck when installed, and `jq` validation of JSON configs.
-
-## License
-
-MIT — see [LICENSE](LICENSE). `configs/bash/third_party/bash-preexec.sh` is MIT licensed by Ryan Caloras and contributors; see the bundled license file.
+Проект — [MIT](LICENSE). `bash-preexec` — MIT, Ryan Caloras и соавторы. Значок профиля `omp` — [Lucide Bot](https://lucide.dev/icons/bot), [лицензия ISC](windows/terminal/omp.png.LICENSE). Сторонние программы и шрифты распространяются на условиях их авторов.

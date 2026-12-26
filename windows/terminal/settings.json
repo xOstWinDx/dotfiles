@@ -1,0 +1,88 @@
+{
+  "$schema": "https://aka.ms/terminal-profiles-schema",
+  "copyFormatting": "none",
+  "copyOnSelect": false,
+  "defaultProfile": "{c7f1c867-0981-45d4-a2df-049d87089a90}",
+  "firstWindowPreference": "defaultProfile",
+  "initialCols": 150,
+  "initialRows": 38,
+  "showTabsInTitlebar": true,
+  "tabWidthMode": "titleLength",
+  "theme": { "light": "Catppuccin Mocha", "dark": "Catppuccin Mocha" },
+  "useAcrylicInTabRow": false,
+  "profiles": {
+    "defaults": {
+      "colorScheme": "Catppuccin Mocha",
+      "cursorShape": "bar",
+      "experimental.pixelShaderPath": "%LOCALAPPDATA%\\dotfiles\\terminal\\caret.hlsl",
+      "font": { "face": "JetBrainsMono Nerd Font Mono", "size": 11, "weight": "normal" },
+      "padding": "14, 10",
+      "unfocusedAppearance": { "background": "#11111B", "opacity": 100 }
+    },
+    "list": [
+      {
+        "guid": "{c7f1c867-0981-45d4-a2df-049d87089a90}",
+        "name": "PowerShell",
+        "commandline": "pwsh.exe -NoLogo",
+        "icon": "ms-appx:///ProfileIcons/pwsh.png",
+        "startingDirectory": "%USERPROFILE%",
+        "opacity": 96,
+        "useAcrylic": true,
+        "hidden": false,
+        "historySize": 32767
+      },
+      {
+        "guid": "{fdfa523a-45f6-4f9f-8ce5-5d30719916b7}",
+        "name": "omp",
+        "commandline": "omp.exe --config \"%LOCALAPPDATA%\\dotfiles\\terminal\\omp.yml\"",
+        "icon": "%LOCALAPPDATA%\\dotfiles\\terminal\\omp.png",
+        "startingDirectory": "%USERPROFILE%",
+        "hidden": false,
+        "bellStyle": "taskbar",
+        "suppressApplicationTitle": false,
+        "historySize": 32767,
+        "padding": "8, 6",
+        "scrollbarState": "hidden",
+        "closeOnExit": "graceful"
+      }
+    ]
+  },
+  "actions": [
+    { "id": "User.Dotfiles.copy", "command": { "action": "copy", "singleLine": false } },
+    { "id": "User.Dotfiles.paste", "command": "paste" },
+    { "id": "User.Dotfiles.splitPane", "command": { "action": "splitPane", "split": "auto", "splitMode": "duplicate" } },
+    { "id": "User.Dotfiles.find", "command": "find" },
+    { "id": "User.Dotfiles.togglePaneZoom", "command": "togglePaneZoom" }
+  ],
+  "keybindings": [
+    { "keys": "ctrl+c", "id": "User.Dotfiles.copy" },
+    { "keys": "ctrl+v", "id": "User.Dotfiles.paste" },
+    { "keys": "alt+shift+d", "id": "User.Dotfiles.splitPane" },
+    { "keys": "ctrl+shift+f", "id": "User.Dotfiles.find" },
+    { "keys": "alt+shift+z", "id": "User.Dotfiles.togglePaneZoom" },
+    { "keys": "alt+enter", "id": "unbound" }
+  ],
+  "schemes": [
+    {
+      "name": "Catppuccin Mocha",
+      "background": "#1E1E2E", "foreground": "#CDD6F4",
+      "cursorColor": "#9CADCE", "selectionBackground": "#585B70",
+      "black": "#45475A", "brightBlack": "#7F849C",
+      "red": "#F38BA8", "brightRed": "#F38BA8",
+      "green": "#A6E3A1", "brightGreen": "#A6E3A1",
+      "yellow": "#F9E2AF", "brightYellow": "#F9E2AF",
+      "blue": "#89B4FA", "brightBlue": "#89B4FA",
+      "purple": "#F5C2E7", "brightPurple": "#F5C2E7",
+      "cyan": "#94E2D5", "brightCyan": "#94E2D5",
+      "white": "#BAC2DE", "brightWhite": "#CDD6F4"
+    }
+  ],
+  "themes": [
+    {
+      "name": "Catppuccin Mocha",
+      "tab": { "background": "#1E1E2EFF", "unfocusedBackground": "#181825FF", "showCloseButton": "hover" },
+      "tabRow": { "background": "#11111BFF", "unfocusedBackground": "#181825FF" },
+      "window": { "applicationTheme": "dark" }
+    }
+  ]
+}
